@@ -236,6 +236,9 @@ end)
 -- inside 'neovim/nvim-lspconfig' plugin.
 --
 -- Add it now if file (and not 'mini.starter') is shown after startup.
+--
+-- Troubleshooting:
+-- - Run `:checkhealth vim.lsp` to see potential issues.
 now_if_args(function()
   add({
     'https://github.com/cenk1cenk2/schema-companion.nvim',
@@ -472,4 +475,10 @@ now_if_args(function()
   dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() end
   dap.listeners.before.event_terminated['dapui_config'] = function() dapui.close() end
   dap.listeners.before.event_exited['dapui_config'] = function() dapui.close() end
+end)
+
+now_if_args(function()
+  add({ 'https://github.com/Bekaboo/dropbar.nvim' })
+
+  require('dropbar').setup({})
 end)
