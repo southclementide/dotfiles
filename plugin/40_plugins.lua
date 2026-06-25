@@ -206,9 +206,7 @@ now_if_args(function()
     -- - Visit 'SUPPORTED_LANGUAGES.md' file at
     --   https://github.com/nvim-treesitter/nvim-treesitter/blob/main
   }
-  local isnt_installed = function(lang)
-    return #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) == 0
-  end
+  local isnt_installed = function(lang) return #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) == 0 end
   local to_install = vim.tbl_filter(isnt_installed, languages)
   if #to_install > 0 then require('nvim-treesitter').install(to_install) end
 
@@ -266,6 +264,7 @@ now_if_args(function()
     'yamlls',
     'ruff',
     'clangd',
+    'buf_ls',
   })
 
   -- Use `:h vim.lsp.enable()` to automatically enable language server based on
@@ -320,6 +319,7 @@ later(function()
       json = { 'prettierd' },
       jsonc = { 'prettierd' },
       markdown = { 'prettierd' },
+      proto = { 'buf' },
     },
     format_on_save = function(bufnr)
       local max_lines = 5000
