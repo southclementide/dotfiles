@@ -456,31 +456,60 @@ later(function()
   end, 'Notify on auto-save')
 end)
 
-now_if_args(function()
-  add({
-    'https://github.com/mfussenegger/nvim-dap',
-    'https://github.com/mfussenegger/nvim-dap-python',
-    'https://github.com/rcarriga/nvim-dap-ui',
-    'https://github.com/nvim-neotest/nvim-nio',
-  })
-
-  local dap = require('dap')
-  local dap_python = require('dap-python')
-  local dapui = require('dapui')
-
-  -- point to debugpy installed via: uv tool install debugpy
-  dap_python.setup(vim.fn.exepath('debugpy'))
-
-  dapui.setup()
-
-  -- auto open/close UI with session lifecycle
-  dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() end
-  dap.listeners.before.event_terminated['dapui_config'] = function() dapui.close() end
-  dap.listeners.before.event_exited['dapui_config'] = function() dapui.close() end
-end)
+-- now_if_args(function()
+--   add({
+--     'https://github.com/mfussenegger/nvim-dap',
+--     'https://github.com/mfussenegger/nvim-dap-python',
+--     'https://github.com/rcarriga/nvim-dap-ui',
+--     'https://github.com/nvim-neotest/nvim-nio',
+--   })
+--
+--   local dap = require('dap')
+--   local dap_python = require('dap-python')
+--   local dapui = require('dapui')
+--
+--   -- point to debugpy installed via: uv tool install debugpy
+--   dap_python.setup(vim.fn.exepath('debugpy'))
+--
+--   dapui.setup()
+--
+--   -- auto open/close UI with session lifecycle
+--   dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() end
+--   dap.listeners.before.event_terminated['dapui_config'] = function() dapui.close() end
+--   dap.listeners.before.event_exited['dapui_config'] = function() dapui.close() end
+-- end)
 
 now_if_args(function()
   add({ 'https://github.com/Bekaboo/dropbar.nvim' })
 
   require('dropbar').setup({})
+end)
+
+now_if_args(function()
+  add({ 'https://github.com/zk-org/zk-nvim' })
+  local zk = require('zk')
+  zk.setup({
+    picker = 'minipick',
+    lsp = {
+      -- `config` is passed to `vim.lsp.start(config)`
+      config = {
+        name = 'zk',
+        cmd = { 'zk', 'lsp' },
+        filetypes = { 'markdown' },
+        -- on_attach = ...
+        -- etc, see `:h vim.lsp.start()`
+      },
+
+      -- automatically attach buffers in a zk notebook that match the given filetypes
+      auto_attach = {
+        enabled = true,
+      },
+    },
+  })
+end)
+
+now_if_args(function()
+  add({ 'https://github.com/HakonHarnes/img-clip.nvim' })
+  local ic = require('img-clip')
+  ic.setup({})
 end)
