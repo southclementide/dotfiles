@@ -28,15 +28,15 @@ end)
 -- Blink.cmp
 now_if_args(function()
   add({
-    {
-      src = 'https://github.com/saghen/blink.cmp',
-      version = 'v1.9.1',
-    },
+    'https://github.com/saghen/blink.lib',
+    'https://github.com/saghen/blink.cmp',
     'https://github.com/saghen/blink.compat',
     'https://github.com/rafamadriz/friendly-snippets',
   })
 
-  require('blink.cmp').setup({
+  local cmp = require('blink.cmp')
+  cmp.build():pwait()
+  cmp.setup({
     -- 'default' (recommended) for mappings similar to built-in completions (C-y to accept)
     -- 'super-tab' for mappings similar to vscode (tab to accept)
     -- 'enter' for enter to accept
@@ -265,6 +265,7 @@ now_if_args(function()
     'ruff',
     'clangd',
     'buf_ls',
+    'rust_analyzer',
   })
 
   -- Use `:h vim.lsp.enable()` to automatically enable language server based on
@@ -300,7 +301,7 @@ later(function()
     -- Make sure that necessary CLI tool is available
     formatters_by_ft = {
       lua = { 'stylua' },
-      dockerfile = { 'dockerfmt' },
+      dockerfile = { 'dprint' },
       go = { 'goimports', 'gofumpt' },
       python = {
         'ruff_organize_imports',
@@ -315,11 +316,12 @@ later(function()
       typescriptreact = { 'prettierd' },
       vue = { 'prettierd' },
       bash = { 'shfmt' },
-      yaml = { 'yamlfix' },
-      json = { 'prettierd' },
-      jsonc = { 'prettierd' },
-      markdown = { 'prettierd' },
+      yaml = { 'dprint' },
+      json = { 'dprint' },
+      jsonc = { 'dprint' },
+      markdown = { 'dprint' },
       proto = { 'buf' },
+      rust = { 'rustfmt' },
     },
     format_on_save = function(bufnr)
       local max_lines = 5000
@@ -329,13 +331,7 @@ later(function()
       end
       return { timeout_ms = 2000, lsp_fallback = true }
     end,
-    formatters = {
-      yamlfix = {
-        env = {
-          YAMLFIX_WHITELINES = 1,
-        },
-      },
-    },
+    formatters = {},
   })
 end)
 
