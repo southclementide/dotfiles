@@ -200,6 +200,7 @@ now_if_args(function()
     'html',
     'javascript',
     'vue',
+    'rego',
     -- Add here more languages with which you want to use tree-sitter
     -- To see available languages:
     -- - Execute `:=require('nvim-treesitter').get_available()`
@@ -322,6 +323,7 @@ later(function()
       markdown = { 'dprint' },
       proto = { 'buf' },
       rust = { 'rustfmt' },
+      toml = { 'dprint' },
     },
     format_on_save = function(bufnr)
       local max_lines = 5000

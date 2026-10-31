@@ -1,0 +1,19 @@
+{
+  "Cornell concept": {
+    "prefix": "cornell",
+    "description": "Cue/Notes table for one concept",
+    "body": [
+      "### ${2:Concept}",
+      "",
+      "| Cue (ask yourself) | Notes (plain words) |",
+      "|---|---|",
+      "| What problem does it solve? | ${3} |",
+      "| How does it work, simply? | ${4} |",
+      "| Common confusion? | ${5} |",
+      "| What tool touches it? | `${6:tool}` does ${7:X}. Details -> Lab step ${8:N} |",
+      "",
+      "**In one sentence:** ${9}",
+      "$0"
+    ]
+  }
+}
