@@ -24,6 +24,7 @@ in
     kubectl
     kubectx
     kind # CKA/CKS lab (prepare-cka/lab/kind), expects v0.33.0
+    kubernetes-helm # CKA item A6 (vibecoach cka tasks A6-02, A6-12)
   ];
 
   home.file.".config/k9s/skins" = {

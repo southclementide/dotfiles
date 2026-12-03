@@ -33,3 +33,51 @@ Use github credentials for flake fetch and build.
 export NIX_CONFIG="access-tokens = github.com=$(gh auth token)"
 nix flake lock && nix flake check
 ```
+
+## Rootful podman API socket (host-level, not managed by home-manager)
+
+Plain `podman` stays rootless. Tools that need root containers (vibecoach labs) talk to the
+rootful API socket instead, through a group, so nothing needs `sudo`. This is a system-wide
+systemd unit plus a Unix group, so home-manager cannot manage it.
+
+Debian's `podman.socket` listens in `/run/podman`, which is `0700 root`, so the socket moves to
+its own directory:
+
+```sh
+sudo groupadd podman-api && sudo usermod -aG podman-api "$USER"
+sudo mkdir -p /etc/systemd/system/podman.socket.d
+sudo tee /etc/systemd/system/podman.socket.d/override.conf <<'CONF'
+[Socket]
+ListenStream=
+ListenStream=/run/podman-api/podman.sock
+SocketGroup=podman-api
+SocketMode=0660
+DirectoryMode=0755
+CONF
+sudo systemctl daemon-reload && sudo systemctl stop podman.service && sudo systemctl restart podman.socket
+podman system connection add rootful unix:///run/podman-api/podman.sock
+```
+
+Then **log out and back in** (a new terminal or `newgrp` is not enough, see below). Check:
+
+```sh
+ls -l /run/podman-api/podman.sock                               # srw-rw---- root podman-api
+grep Groups /proc/self/status                                   # lists the podman-api gid
+podman --connection rootful info --format '{{.Host.Security.Rootless}}'   # false
+podman info --format '{{.Host.Security.Rootless}}'                        # true
+```
+
+Notes:
+
+- Write the drop-in with `tee`, not `systemctl edit`: the editor silently drops text placed
+  outside its marked block.
+- **`newgrp`/`sg` are not enough for the podman CLI.** They add the group as the primary gid only.
+  Rootless `podman`, even with `--connection`/`--remote`, first joins its rootless user namespace
+  and switches its primary group there, so the group is lost and the socket returns `EACCES`.
+  Programs that open the socket themselves (curl `--unix-socket`, vibecoach) do work under
+  `newgrp`/`sg`. A fresh login puts the group in the supplementary list, which survives.
+- Membership of `podman-api` is root-equivalent (it can run `--privileged -v /:/host`), the same
+  power as a NOPASSWD `sudo podman` rule, which can be removed once this works.
+- Don't export `CONTAINER_HOST`: it would send every `podman` command to the root engine.
+- `rootful` became the default *remote* connection because it is the only one; plain `podman`
+  still runs locally and rootless.
