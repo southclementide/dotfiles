@@ -9,6 +9,7 @@ Home Manager flake for one non-NixOS Linux user (`southclementide`). Two profile
 - Evaluate without building: `nix eval --raw .#homeConfigurations.personal.activationPackage.drvPath`
 - Debug a failed activation (from README): `nix build .#homeConfigurations.personal.activationPackage && ./result/activate`
 - There is no test suite, linter, formatter, or CI. Verify by evaluating/building the config; do not invent other commands.
+- **Always test every configuration change by rebuilding and applying it** (`nh home switch -c personal .`), then exercise the changed program (e.g. run it, check its generated config in `~/.config`). Evaluating alone is not enough.
 - The flake attr names are literally `personal` / `work`, so `-c` is required.
 
 ## Module layout
@@ -18,6 +19,7 @@ Home Manager flake for one non-NixOS Linux user (`southclementide`). Two profile
 - Shared helpers/inputs come from `flake.nix` via `extraSpecialArgs` (`helpers`, `inputs`). Use `helpers.mkPodmanWrapper` for containerized CLI tools.
 - Put shared packages in `modules/common`, profile-specific ones in the matching profile; keep `home.nix` for base config only.
 - `modules/personal/nixgl.nix` holds the nixGL setup and the `ngosen` input package; `flake.nix` only wires profiles to module directories.
+- Syntax/code highlighting uses `bat` everywhere (theme `base16-256`, follows the terminal palette). Do not add other highlighters (glow was removed).
 - `scripts/` is on `home.sessionPath`; files there are run directly.
 
 ## Gotchas
