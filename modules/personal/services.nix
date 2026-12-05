@@ -109,9 +109,6 @@ in
         export K9S_SKIN="gruvbox-material-light-soft"
         echo "light" > ~/.config/tmux/theme
 
-        glow_config="$HOME/.config/glow/glow.yml"
-        ${pkgs.yq-go}/bin/yq -i '.style = "light"' "$glow_config"
-
         ${pkgs.libnotify}/bin/notify-send "KDE Theme" "Switched to Breeze Light 🌞"
       '';
     };
@@ -125,9 +122,6 @@ in
         lookandfeeltool -a org.kde.breezedark
         export K9S_SKIN="gruvbox-material-dark-soft"
         echo "dark" > ~/.config/tmux/theme
-
-        glow_config="$HOME/.config/glow/glow.yml"
-        ${pkgs.yq-go}/bin/yq -i '.style = "dark"' "$glow_config"
 
         ${pkgs.libnotify}/bin/notify-send "KDE Theme" "Switched to Breeze Dark 🌙"
       '';

@@ -5,6 +5,11 @@
 }:
 let
   autoload_python_venv = ''
+    # activate/deactivate snapshot and restore PS1. The startup activation runs
+    # before starship is initialised, so deactivate would later restore the
+    # default "%m%# " prompt over starship's. Starship already shows the venv.
+    typeset -g VIRTUAL_ENV_DISABLE_PROMPT=1  # shell-local, not exported
+
     auto_source_venv() {
       # Check if we are inside a git directory
       local gitdir
