@@ -66,7 +66,6 @@ in
   home.shellAliases = {
     ls = "eza";
     k = "kubectl";
-    lzg = "lazygit";
     gitroot = "cd $(git rev-parse - -show-toplevel)";
     # docker = "nerdctl";
   };

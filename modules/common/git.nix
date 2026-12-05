@@ -42,6 +42,8 @@
 
   programs.lazygit = {
     enable = true;
+    # Shell wrapper that cd's to the repo/worktree selected in lazygit on exit.
+    shellWrapperName = "lzg";
     settings = {
       git = {
         diffRenderers = [{
