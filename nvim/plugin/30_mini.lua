@@ -27,7 +27,7 @@
 local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 
 -- Step one ===================================================================
--- Enable 'miniwinter' color scheme. It comes with 'mini.nvim' and uses 'mini.hues'.
+-- Enable 'minischeme' color scheme. It comes with 'mini.nvim' and uses 'mini.hues'.
 --
 -- See also:
 -- - `:h mini.nvim-color-schemes` - list of other color schemes
@@ -36,6 +36,7 @@ local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 -- now(function() vim.cmd('colorscheme miniwinter') end)
 
 -- You can try these other 'mini.hues'-based color schemes (uncomment with `gcc`):
+-- now(function() vim.cmd('colorscheme miniwinter') end)
 -- now(function() vim.cmd('colorscheme minispring') end)
 -- now(function() vim.cmd('colorscheme minisummer') end)
 -- now(function() vim.cmd('colorscheme miniautumn') end)
@@ -48,6 +49,7 @@ local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 -- - `\` + key - toggle common options. Like `\h` toggles highlighting search.
 -- - `<C-hjkl>` (four combos) - navigate between windows.
 -- - `<M-hjkl>` in Insert/Command mode - navigate in that mode.
+-- - `*` and `#` start the search without moving the cursor.
 --
 -- See also:
 -- - `:h MiniBasics.config.options` - list of adjusted options
@@ -62,6 +64,8 @@ now(function()
       windows = true,
       -- Create `<M-hjkl>` mappings for navigation in Insert and Command modes
       move_with_alt = true,
+      -- Make */# not move cursor and better integrated n/N
+      search = true,
     },
   })
 end)
@@ -112,6 +116,19 @@ now(function() require('mini.sessions').setup() end)
 -- - `:h MiniStarter-example-config` - non-default config examples
 -- - `:h MiniStarter-lifecycle` - how to work with Starter buffer
 -- now(function() require('mini.starter').setup() end)
+
+-- Statuscolumn. Sets `:h 'statuscolumn'` for improved window's left column.
+-- Example usage:
+-- - Shows differently in active and inactive windows. By default, with separator
+--   and dimmed respectively.
+-- - Reorders main sections (line number, folds, and signs) for a more efficient
+--   use of space.
+-- - Shows extra indication for virtual and wrapped lines.
+--
+-- See also:
+-- - `:h MiniStatuscolumn.config` - general overview of available configuration.
+-- - `:h MiniStatuscolumn.gen_content.main()` - simplified content customization.
+now(function() require('mini.statuscolumn').setup() end)
 
 -- Statusline. Sets `:h 'statusline'` to show more info in a line below window.
 -- Example usage:
@@ -189,6 +206,51 @@ now(function() require('mini.statusline').setup() end)
 --   -- signature features through 'mini.completion'.
 --   vim.lsp.config('*', { capabilities = MiniCompletion.get_lsp_capabilities() })
 -- end)
+
+-- Navigate and manipulate file system
+--
+-- Navigation is done using column view (Miller columns) to display nested
+-- directories, they are displayed in floating windows in top left corner.
+--
+-- Manipulate files and directories by editing text as regular buffers.
+--
+-- Example usage:
+-- - `<Leader>ed` - open current working directory
+-- - `<Leader>ef` - open directory of current file (needs to be present on disk)
+--
+-- Basic navigation:
+-- - `l` - go in entry at cursor: navigate into directory or open file
+-- - `h` - go out of focused directory
+-- - Navigate window as any regular buffer
+-- - Press `g?` inside explorer to see more mappings
+--
+-- Basic manipulation:
+-- - After any following action, press `=` in Normal mode to synchronize, read
+--   carefully about actions, press `y` or `<CR>` to confirm
+-- - New entry: press `o` and type its name; end with `/` to create directory
+-- - Rename: press `C` and type new name
+-- - Delete: type `dd`
+-- - Move/copy: type `dd`/`yy`, navigate to target directory, press `p`
+--
+-- See also:
+-- - `:h MiniFiles-navigation` - more details about how to navigate
+-- - `:h MiniFiles-manipulation` - more details about how to manipulate
+-- - `:h MiniFiles-examples` - examples of common setups
+now_if_args(function()
+  -- Enable directory/file preview
+  require('mini.files').setup({ windows = { preview = true } })
+
+  -- Add common bookmarks for every explorer. Example usage inside explorer:
+  -- - `'c` to navigate into your config directory
+  -- - `g?` to see available bookmarks
+  local add_marks = function()
+    MiniFiles.set_bookmark('c', vim.fn.stdpath('config'), { desc = 'Config' })
+    local vimpack_plugins = vim.fn.stdpath('data') .. '/site/pack/core/opt'
+    MiniFiles.set_bookmark('p', vimpack_plugins, { desc = 'Plugins' })
+    MiniFiles.set_bookmark('w', vim.fn.getcwd, { desc = 'Working directory' })
+  end
+  Config.new_autocmd('User', 'MiniFilesExplorerOpen', add_marks, 'Add bookmarks')
+end)
 
 -- Navigate and manipulate file system
 --
@@ -423,7 +485,7 @@ later(function() require('mini.cmdline').setup() end)
 -- - `:h MiniColors.interactive()` - interactively tweak color scheme
 -- - `:h MiniColors-recipes` - common recipes to use during interactive tweaking
 -- - `:h MiniColors.convert()` - convert between color spaces
--- - `:h MiniColors-color-spaces` - list of supported color sapces
+-- - `:h MiniColors-color-spaces` - list of supported color spaces
 --
 -- It is not enabled by default because it is not really needed on a daily basis.
 -- Uncomment next line (use `gcc`) to enable.
@@ -603,15 +665,6 @@ later(function()
       map.gen_integration.diagnostic(),
     },
   })
-
-  -- Map built-in navigation characters to force map refresh
-  for _, key in ipairs({ 'n', 'N', '*', '#' }) do
-    local rhs = key
-      -- Also open enough folds when jumping to the next match
-      .. 'zv'
-      .. '<Cmd>lua MiniMap.refresh({}, { lines = false, scrollbar = false })<CR>'
-    vim.keymap.set('n', key, rhs)
-  end
 end)
 
 -- Move any selection in any direction. Example usage in Normal mode:
