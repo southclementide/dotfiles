@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/secrets/**)",
+      "Write(/secrets/**)",
+      "Edit(/.sops.yaml)",
+      "Write(/.sops.yaml)",
+      "Bash(sops:*)",
+      "Bash(sops *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_secrets.py\"" }
+        ]
+      }
+    ]
+  }
+}
