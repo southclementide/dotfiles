@@ -27,6 +27,12 @@ end)
 
 -- Blink.cmp
 now_if_args(function()
+  -- The Rust fuzzy matcher is built per blink.cmp commit (`lib/*.so.<commit>`)
+  -- and a cold `cargo build` takes minutes. Build (and wait) when vim.pack
+  -- installs or updates blink.cmp, never on a normal startup.
+  local blink_build = function() require('blink.cmp').build():pwait() end
+  Config.on_packchanged('blink.cmp', { 'install', 'update' }, blink_build, 'Build blink.cmp fuzzy library')
+
   add({
     'https://github.com/saghen/blink.lib',
     'https://github.com/saghen/blink.cmp',
@@ -35,7 +41,10 @@ now_if_args(function()
   })
 
   local cmp = require('blink.cmp')
-  cmp.build():pwait()
+  -- Library missing for this commit anyway (e.g. lockfile moved the commit):
+  -- build in the background. This session falls back to the Lua matcher
+  -- (`prefer_rust_with_warning`); the next one uses Rust.
+  if not cmp.library_available() then cmp.build() end
   cmp.setup({
     -- 'default' (recommended) for mappings similar to built-in completions (C-y to accept)
     -- 'super-tab' for mappings similar to vscode (tab to accept)
