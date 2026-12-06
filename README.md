@@ -81,3 +81,23 @@ Notes:
 - Don't export `CONTAINER_HOST`: it would send every `podman` command to the root engine.
 - `rootful` became the default *remote* connection because it is the only one; plain `podman`
   still runs locally and rootless.
+
+## Neovim (`nvim/`, based on MiniMax)
+
+`nvim/` is the Neovim config (`NVIM_APPNAME=nvim-minimax`), merged in from the old
+`nvim-minimax` repo with its history. `modules/common/neovim.nix` links
+`~/.config/nvim-minimax` to it with `mkOutOfStoreSymlink`, so edits apply without a switch
+and `vim.pack` can write `nvim-pack-lock.json`.
+
+It started from [MiniMax](https://github.com/nvim-mini/MiniMax) `configs/nvim-0.12`. The
+`minimax-upstream` branch holds pristine MiniMax snapshots, one commit per sync. To pull
+upstream changes with a 3-way merge that keeps your edits:
+
+```sh
+minimax-update            # tracks configs/nvim-0.12 on MiniMax main
+minimax-update nvim-0.13  # after upgrading Neovim, switch reference config
+```
+
+It lists the upstream commits, then leaves the merge uncommitted: resolve conflicts, review
+`git diff --cached -- nvim`, then `git commit` (or `git merge --abort`). Plugin versions are not
+synced; update them with `:lua vim.pack.update()`. Push `minimax-upstream` too.

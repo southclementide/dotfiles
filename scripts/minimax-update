@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Pull upstream MiniMax changes into nvim/ with a real 3-way merge.
+#
+# The `minimax-upstream` branch holds pristine MiniMax reference configs under
+# nvim/, one commit per sync. main merged it once with `-s ours` to record the
+# base, so each later merge brings in only what MiniMax changed since then, and
+# your own edits stay. Conflicts show up as normal Git conflict markers.
+#
+# Usage: minimax-update [config] [ref]
+#   config  MiniMax reference config to track (default: nvim-0.12; use the one
+#           matching your Neovim version, e.g. nvim-0.13 after upgrading)
+#   ref     MiniMax branch, tag or commit (default: main)
+#
+# nvim-pack-lock.json is left out: plugin versions are yours, update them with
+# :lua vim.pack.update().
+set -euo pipefail
+
+config=${1:-nvim-0.12}
+ref=${2:-main}
+url=https://github.com/nvim-mini/MiniMax
+branch=minimax-upstream
+prefix=nvim
+
+repo=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+cleanup() {
+    git -C "$repo" worktree remove --force "$tmp/wt" 2>/dev/null || true
+    rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+if [ -n "$(git -C "$repo" status --porcelain --untracked-files=no -- "$prefix")" ]; then
+    echo "error: $prefix/ has uncommitted changes; commit or stash them first" >&2
+    exit 1
+fi
+
+git clone -q --filter=blob:none "$url" "$tmp/MiniMax"
+sha=$(git -C "$tmp/MiniMax" rev-parse --short "$ref^{commit}")
+if ! git -C "$tmp/MiniMax" cat-file -e "$sha:configs/$config" 2>/dev/null; then
+    echo "error: MiniMax $sha has no configs/$config" >&2
+    exit 1
+fi
+
+# Last synced MiniMax commit, from the subject "MiniMax <sha> (<config>)".
+prev=$(git -C "$repo" log -1 --format=%s "$branch" | awk '{print $2}')
+
+git -C "$repo" worktree add -q "$tmp/wt" "$branch"
+rm -rf "${tmp:?}/wt/$prefix"
+mkdir -p "$tmp/wt/$prefix"
+git -C "$tmp/MiniMax" archive "$sha" "configs/$config" |
+    tar -x -C "$tmp/wt/$prefix" --strip-components=2
+rm -f "$tmp/wt/$prefix/nvim-pack-lock.json"
+git -C "$tmp/wt" add -A
+
+if git -C "$tmp/wt" diff --cached --quiet; then
+    echo "MiniMax $sha ($config): no new snapshot since $prev"
+else
+    git -C "$tmp/wt" commit -q -m "MiniMax $sha ($config)" -m "$url/commit/$sha"
+    echo "Upstream changes $prev..$sha in configs/$config:"
+    git -C "$tmp/MiniMax" log --format='  %h %ad %s' --date=short "$prev..$sha" -- "configs/$config" ":!configs/$config/nvim-pack-lock.json" 2>/dev/null ||
+        echo "  ($prev not found upstream; see $url/blob/main/CHANGELOG.md)"
+fi
+echo
+
+cd "$repo"
+# An earlier run may have committed the snapshot and then had its merge aborted.
+if git merge-base --is-ancestor "$branch" HEAD; then
+    echo "nvim/ already has everything on $branch."
+    exit 0
+fi
+# Files marked with `git add -N` make both `git merge` and `git merge --abort`
+# refuse ("not uptodate"), so unmark them (their contents are untouched) and
+# leave them unmarked until the merge is finished.
+mapfile -t ita < <(git diff --name-only --diff-filter=A)
+if [ "${#ita[@]}" -gt 0 ]; then
+    git rm -q --cached -- "${ita[@]}"
+fi
+if git merge --no-ff --no-commit "$branch"; then
+    echo
+    echo "Merged cleanly, not committed. Review with: git diff --cached -- $prefix"
+else
+    echo
+    echo "Conflicts above: fix the markers in $prefix/, then git add them."
+fi
+echo "Finish with: git commit    Back out with: git merge --abort"
+if [ "${#ita[@]}" -gt 0 ]; then
+    echo "Afterwards, re-mark these intent-to-add files: git add -N ${ita[*]}"
+fi
